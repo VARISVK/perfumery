@@ -60,8 +60,8 @@ export default function Home() {
         </div>
 
         {perfumes.length === 0 ? (
-          <div className="text-center py-20 bg-white/5 rounded-2xl border border-dashed border-white/10">
-            <p className="text-white/50 mb-4">No perfumes loaded yet.</p>
+          <div className="text-center py-20 bg-gray-50 rounded-2xl border border-dashed border-gray-200">
+            <p className="text-gray-500 mb-4">No perfumes loaded yet.</p>
             <p className="text-sm text-[#d4af37]">Use the Settings icon to import your Excel sheet.</p>
           </div>
         ) : (
