@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Elixir
 
-## Getting Started
+A perfume and decant catalogue built with Next.js, React and Tailwind CSS.
 
-First, run the development server:
+There is no backend. A catalogue is imported from a spreadsheet and kept in the browser's
+`localStorage`, so each visitor only sees what was imported in their own browser. Prices are in
+AED. Cart, favourite, share and the navigation links are placeholders.
+
+## Setup
+
+Requires Node.js 22.12 or newer. No environment variables are needed.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>, then use the settings (gear) icon to import a spreadsheet.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Spreadsheet format
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The first sheet of an `.xlsx` or `.xls` file is read, with these column headers:
 
-## Learn More
+`Perfume name`, `Brand`, `2ml`, `6ml`, `8ml`, `30ml`, `Retail pack`, `inspiration`
 
-To learn more about Next.js, take a look at the following resources:
+Images are matched by perfume name (case-sensitive, surrounding spaces ignored):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Image         | Path under `public/perfume_data/` |
+| ------------- | --------------------------------- |
+| Bottle        | `bottle/<name>.png`               |
+| Scent profile | `Scent profile/<name> (2).png`    |
+| Notes         | `Notes/<name> (3).png`            |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+A perfume without a bottle image is not listed.
 
-## Deploy on Vercel
+Only import spreadsheets you trust: the `xlsx` package on npm has unpatched advisories.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Checks
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run format:check
+```
