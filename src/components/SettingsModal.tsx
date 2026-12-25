@@ -1,6 +1,6 @@
 "use client";
 import React, { useRef, useState } from 'react';
-import { Upload, X, FileSpreadsheet, CheckCircle, AlertCircle } from 'lucide-react';
+import { X, FileSpreadsheet, CheckCircle, AlertCircle } from 'lucide-react';
 import { parsePerfumeExcel } from '@/lib/excel';
 import { Perfume } from '@/lib/types';
 
@@ -19,7 +19,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
     if (!isOpen) return null;
 
     const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
+        const input = event.target;
+        const file = input.files?.[0];
         if (!file) return;
 
         setLoading(true);
@@ -35,6 +36,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
             setMessage('Failed to parse Excel file');
         } finally {
             setLoading(false);
+            // Lets the same file be picked again after it has been edited.
+            input.value = '';
         }
     };
 

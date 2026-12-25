@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from 'react';
-import { Settings, Search, Menu } from 'lucide-react';
+import { Settings, Search } from 'lucide-react';
 import { SettingsModal } from './SettingsModal';
 import { Perfume } from '@/lib/types';
 

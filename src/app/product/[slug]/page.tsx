@@ -1,31 +1,27 @@
 "use client";
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Share2, Heart } from 'lucide-react';
-import { Perfume } from '@/lib/types';
+import { useCatalog } from '@/lib/catalog';
 import { ImageView } from '@/components/ImageView';
-import { Navbar } from '@/components/Navbar'; // Reuse navbar for consistency, but maybe without import capabilities here?
+
+function safeDecode(value: string) {
+    try {
+        return decodeURIComponent(value);
+    } catch {
+        return value;
+    }
+}
 
 export default function ProductDetail() {
     const params = useParams();
     const router = useRouter();
-    const [perfume, setPerfume] = useState<Perfume | null>(null);
-    const [loading, setLoading] = useState(true);
+    const catalog = useCatalog();
 
-    useEffect(() => {
-        // Decode slug and find perfume
-        const slug = typeof params.slug === 'string' ? decodeURIComponent(params.slug) : '';
-        const saved = localStorage.getItem('perfume_data');
-        if (saved) {
-            const allPerfumes: Perfume[] = JSON.parse(saved);
-            const found = allPerfumes.find(p => p.name === slug);
-            setPerfume(found || null);
-        }
-        setLoading(false);
-    }, [params.slug]);
+    if (!catalog) return <div className="min-h-screen bg-white flex items-center justify-center text-black">Loading...</div>;
 
-    if (loading) return <div className="min-h-screen bg-[#050505] flex items-center justify-center text-[#d4af37]">Loading...</div>;
-    if (loading) return <div className="min-h-screen bg-white flex items-center justify-center text-black">Loading...</div>;
+    const name = typeof params.slug === 'string' ? safeDecode(params.slug) : '';
+    const perfume = catalog.find(p => p.name === name);
     if (!perfume) return <div className="min-h-screen bg-white flex flex-col items-center justify-center gap-4">
         <p className="text-black">Product not found.</p>
         <button onClick={() => router.push('/')} className="text-[#d4af37] underline">Return Home</button>

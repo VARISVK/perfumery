@@ -1,41 +1,22 @@
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Hero } from '@/components/Hero';
 import { ProductCard } from '@/components/ProductCard';
-import { Perfume } from '@/lib/types';
-import { motion, AnimatePresence } from 'framer-motion';
+import { saveCatalog, useCatalog } from '@/lib/catalog';
+import { AnimatePresence } from 'framer-motion';
+import { useRouter } from 'next/navigation';
 
 export default function Home() {
-  const [perfumes, setPerfumes] = useState<Perfume[]>([]);
+  const router = useRouter();
+  const perfumes = useCatalog() ?? [];
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Load from local storage on mount (persistence for demo)
-  useEffect(() => {
-    const saved = localStorage.getItem('perfume_data');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        // Auto-fix legacy data (jpg -> png) and ensure encoding
-        const fixed = parsed.map((p: Perfume) => ({
-          ...p,
-          bottleImage: p.bottleImage?.replace('.jpg', '.png').split('/').map(s => s.endsWith('.png') ? encodeURIComponent(decodeURIComponent(s)) : s).join('/'),
-          scentProfileImage: p.scentProfileImage?.replace('.jpg', '.png').split('/').map(s => s.endsWith('.png') ? encodeURIComponent(decodeURIComponent(s)) : s).join('/'),
-          notesImage: p.notesImage?.replace('.jpg', '.png').split('/').map(s => s.endsWith('.png') ? encodeURIComponent(decodeURIComponent(s)) : s).join('/'),
-        }));
-        setPerfumes(fixed);
-      } catch (e) {
-        console.error("Failed to load saved data");
-      }
-    }
-  }, []);
+  // Keys come from the position in the full catalog so that a card's state
+  // never moves to a different perfume while searching.
+  const cards = perfumes.map((perfume, index) => ({ perfume, key: `${index}-${perfume.name}` }));
 
-  const handleImport = (data: Perfume[]) => {
-    setPerfumes(data);
-    localStorage.setItem('perfume_data', JSON.stringify(data));
-  };
-
-  const filteredPerfumes = perfumes.filter(p => {
+  const filteredCards = cards.filter(({ perfume: p }) => {
     const hasImage = p.bottleImage && p.bottleImage.trim() !== '';
     if (!hasImage) return false;
 
@@ -48,7 +29,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-white">
-      <Navbar onImport={handleImport} onSearch={setSearchQuery} />
+      <Navbar onImport={saveCatalog} onSearch={setSearchQuery} />
       <Hero />
 
       <div className="container py-12">
@@ -67,11 +48,11 @@ export default function Home() {
         ) : (
           <div className="grid grid-cols-6 gap-4">
             <AnimatePresence>
-              {filteredPerfumes.map((perfume, index) => (
+              {filteredCards.map(({ perfume, key }) => (
                 <ProductCard
-                  key={index}
+                  key={key}
                   perfume={perfume}
-                  onViewDetails={(p) => window.location.href = `/product/${encodeURIComponent(p.name)}`}
+                  onViewDetails={(p) => router.push(`/product/${encodeURIComponent(p.name)}`)}
                 />
               ))}
             </AnimatePresence>
