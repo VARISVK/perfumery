@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import React, { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Hero } from '@/components/Hero';
@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation';
 export default function Home() {
   const router = useRouter();
   const perfumes = useCatalog() ?? [];
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Keys come from the position in the full catalog so that a card's state
   // never moves to a different perfume while searching.
@@ -23,8 +23,9 @@ export default function Home() {
     if (!searchQuery) return true;
 
     const query = searchQuery.toLowerCase();
-    return p.name.toLowerCase().includes(query) ||
-      (p.brand && p.brand.toLowerCase().includes(query));
+    return (
+      p.name.toLowerCase().includes(query) || (p.brand && p.brand.toLowerCase().includes(query))
+    );
   });
 
   return (
@@ -43,7 +44,9 @@ export default function Home() {
         {perfumes.length === 0 ? (
           <div className="text-center py-20 bg-gray-50 rounded-2xl border border-dashed border-gray-200">
             <p className="text-gray-500 mb-4">No perfumes loaded yet.</p>
-            <p className="text-sm text-[#d4af37]">Use the Settings icon to import your Excel sheet.</p>
+            <p className="text-sm text-[#d4af37]">
+              Use the Settings icon to import your Excel sheet.
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-6 gap-4">
